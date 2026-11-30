@@ -6,11 +6,12 @@ import {
   appwriteDatabaseId,
   appwriteModerationLogsCollectionId,
   appwritePetitionsCollectionId,
-  createDocument,
+  createDatabaseTransaction,
+  finishDatabaseTransaction,
   getDocument,
   listDocuments,
   Query,
-  updateDocument,
+  stageDatabaseOperations,
 } from "@/lib/appwrite";
 import { getUserRole } from "@/lib/role-lookup";
 import { verifiedPrimaryEmailForAccount } from "@/lib/account-sync";
@@ -105,21 +106,33 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This petition is no longer awaiting review. Refresh the list." }, { status: 409 });
   }
   const newStatus = action === "approve" ? "open" : "rejected";
-  try {
-    await updateDocument(appwriteDatabaseId, appwritePetitionsCollectionId, petitionId, { status: newStatus });
-  } catch (error) {
-    console.error("Petition review update failed:", error instanceof AppwriteRequestError ? `Appwrite status ${error.status}` : "Unexpected error");
-    return NextResponse.json({ error: "Could not confirm the review. Refresh before trying again." }, { status: 503 });
-  }
   const logId = `log${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`.slice(0, 32);
+  const logData = {
+    action, admin_id: reviewer.userId, content_id: petitionId,
+    reason: `Petition review: ${String(reason || (action === "approve" ? "Approved after review." : "Rejected after review.")).trim()}`,
+  };
+  // The status must never change without its review record, so both commit together or not at all.
+  let transactionId: string | null = null;
+  let commitStarted = false;
   try {
-    await createDocument(appwriteDatabaseId, appwriteModerationLogsCollectionId, logId, {
-      action, admin_id: reviewer.userId, content_id: petitionId,
-      reason: `Petition review: ${String(reason || (action === "approve" ? "Approved after review." : "Rejected after review.")).trim()}`,
-    });
+    const transaction = await createDatabaseTransaction();
+    transactionId = transaction.$id;
+    await stageDatabaseOperations(transactionId, [
+      { action: "update", databaseId: appwriteDatabaseId, collectionId: appwritePetitionsCollectionId, documentId: petitionId, data: { status: newStatus } },
+      { action: "create", databaseId: appwriteDatabaseId, collectionId: appwriteModerationLogsCollectionId, documentId: logId, data: logData },
+    ]);
+    commitStarted = true;
+    await finishDatabaseTransaction(transactionId, true);
   } catch (error) {
-    console.error("Petition review audit failed:", error instanceof AppwriteRequestError ? `Appwrite status ${error.status}` : "Unexpected error");
-    return NextResponse.json({ error: "The petition status may have changed, but its review record is unconfirmed. Ask an administrator to check before trying again." }, { status: 503 });
+    if (transactionId && !commitStarted) {
+      try {
+        await finishDatabaseTransaction(transactionId, false);
+      } catch {
+        console.warn("Uncommitted petition review transaction rollback failed");
+      }
+    }
+    console.error("Petition review transaction failed:", error instanceof AppwriteRequestError ? `Appwrite status ${error.status}` : "Unexpected error");
+    return NextResponse.json({ error: "Could not confirm the review. Refresh the list and check the petition before trying again." }, { status: 503 });
   }
   let notificationSaved: boolean | null = null;
   if (typeof petition.created_by === "string" && petition.created_by) {
