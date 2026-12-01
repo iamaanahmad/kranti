@@ -33,7 +33,7 @@ For non-trivial work record:
 ## Quality
 Run relevant lint/build/tests. For user-facing work check mobile, desktop, loading, empty, error, unauthorized, moderation-restricted, accessibility and localization states.
 
-The `X-Kranti-Revision` response header identifies the Git commit used to build the running site. Check `curl -I https://www.kranti.org.in/` and compare its value with the merged commit before attributing live behavior to a fix. A value of `unavailable` means the builder supplied neither Git metadata nor `VERCEL_GIT_COMMIT_SHA` or `GITHUB_SHA`.
+The `X-Kranti-Revision` response header identifies the Git commit used to build the running site. Check `curl -I https://www.kranti.org.in/` and compare its value with the merged commit before attributing live behavior to a fix. On Appwrite Sites Git deployments, the build reads `APPWRITE_VCS_COMMIT_HASH` first. It falls back to local Git metadata, `VERCEL_GIT_COMMIT_SHA`, or `GITHUB_SHA`. A value of `unavailable` means none supplied a valid commit hash.
 
 `GET /api/health` is public JSON with `revision` and `builtAt` from the build. It does not query Clerk or Appwrite. A revision of `unavailable` means the builder supplied no commit identity; the build time alone cannot identify source code.
 

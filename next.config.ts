@@ -5,6 +5,13 @@ import { execFileSync } from "node:child_process";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 function buildRevision(): string {
+  // Appwrite Sites provides the source commit for Git deployments, even when
+  // the builder does not include .git in the checkout.
+  const appwriteRevision = process.env.APPWRITE_VCS_COMMIT_HASH;
+  if (appwriteRevision && /^[0-9a-f]{40}$/i.test(appwriteRevision)) {
+    return appwriteRevision.toLowerCase();
+  }
+
   try {
     const revision = execFileSync("git", ["rev-parse", "HEAD"], {
       encoding: "utf8",
