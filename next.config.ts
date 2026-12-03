@@ -1,15 +1,21 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-function buildRevision(): string {
+function buildIdentity(): { revision: string; source: string; deploymentId: string } {
+  const deploymentId = process.env.APPWRITE_SITE_DEPLOYMENT;
+  const validDeploymentId = deploymentId && /^[a-zA-Z0-9._-]{1,128}$/.test(deploymentId)
+    ? deploymentId
+    : "";
+
   // Appwrite Sites provides the source commit for Git deployments, even when
   // the builder does not include .git in the checkout.
   const appwriteRevision = process.env.APPWRITE_VCS_COMMIT_HASH;
   if (appwriteRevision && /^[0-9a-f]{40}$/i.test(appwriteRevision)) {
-    return appwriteRevision.toLowerCase();
+    return { revision: appwriteRevision.toLowerCase(), source: "commit", deploymentId: validDeploymentId };
   }
 
   try {
@@ -17,21 +23,33 @@ function buildRevision(): string {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    if (/^[0-9a-f]{40}$/.test(revision)) return revision;
+    if (/^[0-9a-f]{40}$/.test(revision)) {
+      return { revision, source: "commit", deploymentId: validDeploymentId };
+    }
   } catch {
     // Some deployment builders omit .git; use their commit environment instead.
   }
 
   const revision = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;
-  return revision && /^[0-9a-f]{40}$/.test(revision) ? revision : "unavailable";
+  if (revision && /^[0-9a-f]{40}$/i.test(revision)) {
+    return { revision: revision.toLowerCase(), source: "commit", deploymentId: validDeploymentId };
+  }
+
+  if (validDeploymentId) {
+    return { revision: `deployment:${validDeploymentId}`, source: "deployment", deploymentId: validDeploymentId };
+  }
+
+  return { revision: `build:${randomUUID()}`, source: "build", deploymentId: "" };
 }
 
-const revision = buildRevision();
+const identity = buildIdentity();
 const buildTime = new Date().toISOString();
 
 const nextConfig: NextConfig = {
   env: {
-    KRANTI_BUILD_REVISION: revision,
+    KRANTI_BUILD_REVISION: identity.revision,
+    KRANTI_BUILD_REVISION_SOURCE: identity.source,
+    KRANTI_BUILD_DEPLOYMENT_ID: identity.deploymentId,
     KRANTI_BUILD_TIME: buildTime,
   },
   // ── non-www → www canonical redirect ─────────────────────────────────────
@@ -54,7 +72,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: [{ key: "X-Kranti-Revision", value: revision }],
+        headers: [{ key: "X-Kranti-Revision", value: identity.revision }],
       },
       {
         // Allow public pages to be cached by CDN and browser
