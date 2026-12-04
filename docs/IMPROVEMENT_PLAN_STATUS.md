@@ -2,7 +2,7 @@
 
 Tracks the November 2026 Kranti Improvement Plan against the code. Update this file whenever an item changes. "Pending PR" means the change exists on a branch and is not merged.
 
-Last checked: 27 November 2026.
+Last checked: 4 December 2026. Fork merge state checked against GitHub. Production delivery remains unverified.
 
 Owner decisions (27 November 2026): pilot in **Madhubani**, category **rural roads**, **no partner yet** (the plan says not to launch the pilot without one, so treat this as build-and-test only). Evidence will be **private**. The Grievance Officer page and moderator self-approval are **parked**. The incident report form is **paused** until a restricted review queue exists.
 
@@ -11,13 +11,13 @@ Owner decisions (27 November 2026): pilot in **Madhubani**, category **rural roa
 | Item | State |
 |---|---|
 | New issues and incident reports start as `pending_review` and stay out of public lists, search and sitemaps | Done |
-| New petitions start as `pending_review`, with a reviewer queue and an audit record in one transaction | Pending PR (#279) |
+| New petitions start as `pending_review`, with a reviewer queue and an audit record in one transaction | Merged into the linked fork (#279). Signed-in review and CIT production delivery remain unverified |
 | Campaigns hidden until approved | Done. There is no way to approve a campaign yet |
 | Moderation decisions logged, saved with the status change in one transaction | Done for issues |
 | Remove hardcoded transparency numbers; show live counts | Done |
 | Remove the fake "AI pre-audit" in the admin panel | Done |
-| Remove AI moderation claims on `/moderation`, `/terms` and translations | Pending PR (#280) |
-| Risk tiers and rejection reason templates in the moderator queue | Pending PR (#281). Tier B is guidance, not enforced |
+| Remove AI moderation claims on `/moderation`, `/terms` and translations | Merged into the linked fork (#280). CIT production delivery remains unverified |
+| Risk tiers and rejection reason templates in the moderator queue | Merged into the linked fork (#281). Tier B is guidance, not enforced; CIT production delivery remains unverified |
 | Second reviewer or no self-approval rule | Not done. Needs a decision |
 | Location fuzzing for public pins | Not done. Production `issues` has no coordinates attribute; check where coordinates are stored first |
 | Original evidence private, public redacted copy only | Not done. The `evidence-files` bucket is disabled. See the design doc |
@@ -42,7 +42,7 @@ Schema for the authority directory, filing record and case timeline is **applied
 
 | Item | State |
 |---|---|
-| Pilot district, category, partner | Not chosen |
+| Pilot district, category, partner | Madhubani and rural roads chosen on 27 November. No partner named; pilot launch remains on hold |
 | Critical-path tests | 75+ test files, 138+ tests. Filing, follow-up and verification have none because they do not exist yet |
 | Bounded pagination on public lists | Done |
 | Hindi and English interface strings | Done (matching key sets) |
