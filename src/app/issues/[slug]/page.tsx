@@ -233,7 +233,8 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ sl
         creatorName: String(creatorRow?.display_name ?? creatorRow?.full_name ?? creatorRow?.username ?? "Citizen Reporter"),
         creatorAvatar: String(creatorRow?.avatar_url ?? creatorRow?.imageUrl ?? ""),
         language: String(doc.language ?? "en"),
-        location: (doc.location as [number, number]) ?? [78.9629, 20.5937],
+        // This page may be public. Never serialize a stored exact location into it.
+        location: [78.9629, 20.5937],
         createdAt: String(doc.created_at ?? doc.createdAt ?? doc.$createdAt ?? new Date().toISOString()),
         evidence,
       };

@@ -41,7 +41,7 @@ test("public issue replies hide creator IDs while moderators retain them", async
         return Response.json({ message: "Synthetic evidence outage" }, { status: 503 });
       }
       const documents = collection === "issues"
-        ? [{ $id: "synthetic-issue", slug: "synthetic", title: "Synthetic issue", description: "synthetic citizen text", status: issueStatus, created_by: "private-clerk-id", private_note: "private", evidence_count: 2 }]
+        ? [{ $id: "synthetic-issue", slug: "synthetic", title: "Synthetic issue", description: "synthetic citizen text", status: issueStatus, created_by: "private-clerk-id", private_note: "private", evidence_count: 2, location: [77.123456, 28.123456] }]
         : collection === "users"
           ? [{ $id: "private-clerk-id", clerk_id: conflictingCreatorLink ? "different-clerk-id" : "private-clerk-id", display_name: "Citizen", avatar_url: "https://example.test/citizen.png" }]
           : collection === "evidence"
@@ -58,6 +58,7 @@ test("public issue replies hide creator IDs while moderators retain them", async
     assert.equal(publicIssue.creatorName, "Citizen");
     assert.equal("created_by" in publicIssue, false);
     assert.equal("private_note" in publicIssue, false);
+    assert.equal(publicIssue.location, null);
     assert.equal(publicIssue.evidence[0].name, "Evidence");
     assert.equal(publicIssue.evidence[0].publicUrl, "");
     assert.doesNotMatch(JSON.stringify(publicIssue), /private-person-name/);
@@ -91,12 +92,15 @@ test("public issue replies hide creator IDs while moderators retain them", async
     assert.equal(moderatorResponse.status, 200);
     const moderatorIssue = (await moderatorResponse.json()).issues[0];
     assert.equal(moderatorIssue.created_by, "private-clerk-id");
+    assert.equal(moderatorIssue.location, null);
     assert.equal("private_note" in moderatorIssue, false);
 
     const reviewerResponse = await GET(new Request("https://example.test/api/issues?review=1"));
     assert.equal(reviewerResponse.status, 200);
     assert.match(issueQuery, /pending_review/);
-    assert.equal((await reviewerResponse.json()).issues[0].created_by, "private-clerk-id");
+    const reviewerIssue = (await reviewerResponse.json()).issues[0];
+    assert.equal(reviewerIssue.created_by, "private-clerk-id");
+    assert.deepEqual(reviewerIssue.location, [77.123456, 28.123456]);
 
     const pendingResponse = await GET(new Request("https://example.test/api/issues?review=1&status=pending_review"));
     assert.equal(pendingResponse.status, 200);
