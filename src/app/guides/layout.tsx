@@ -3,9 +3,9 @@ import { siteGuides } from "@/lib/site-content";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "How to File RTI, FIR and Consumer Complaints in India",
+  title: "Civic Complaint Guides: Local Services, RTI and More",
   description:
-    "Find guides to filing RTI applications, reporting an FIR, making consumer complaints, and using civic grievance routes in India.",
+    "Find steps for local-service complaints, evidence, escalation, RTI, FIR, consumer complaints, and CPGRAMS in India.",
   keywords: [
     "RTI application India",
     "how to file FIR India",
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     canonical: "/guides",
   },
   openGraph: {
-    title: "How to File RTI, FIR and Consumer Complaints in India | Kranti",
+    title: "Civic Complaint Guides: Local Services, RTI and More | Kranti",
     description:
-      "Find guides to filing RTI applications, reporting an FIR, making consumer complaints, and using civic grievance routes in India.",
+      "Find steps for local-service complaints, evidence, escalation, RTI, FIR, consumer complaints, and CPGRAMS in India.",
     url: `${SITE_URL}/guides`,
     type: "website",
   },
