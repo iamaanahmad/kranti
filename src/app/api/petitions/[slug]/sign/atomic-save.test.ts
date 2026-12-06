@@ -85,3 +85,79 @@ test("signature and count commit together across failures and retries", async ()
     else process.env.APPWRITE_API_KEY = originalKey;
   }
 });
+
+test("simultaneous requests from one signer count once", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalKey = process.env.APPWRITE_API_KEY;
+  const clerkPath = require.resolve("@clerk/nextjs/server");
+  const originalClerk = require.cache[clerkPath];
+  process.env.APPWRITE_API_KEY = "synthetic-test-key";
+  require.cache[clerkPath] = {
+    exports: { auth: async () => ({ userId: "synthetic-signer" }), currentUser: async () => null },
+  } as NodeModule;
+
+  let releaseTransactions: (() => void) | undefined;
+  const bothTransactionsStarted = new Promise<void>((resolve) => { releaseTransactions = resolve; });
+  let transactionsStarted = 0;
+  let signatureExists = false;
+  let count = 0;
+  const signatureIds: unknown[] = [];
+
+  try {
+    const { POST } = await import("./route");
+    globalThis.fetch = async (url, init) => {
+      const path = String(url);
+      if (path.includes("/collections/petitions/documents?") && !init?.method) {
+        return Response.json({ documents: [{ $id: "synthetic-petition", status: "open", signature_count: count }] });
+      }
+      if (path.includes("/collections/signatures/documents?") && !init?.method) {
+        return Response.json({ documents: signatureExists ? [{ petition_id: "synthetic-petition", user_id: "synthetic-signer" }] : [] });
+      }
+      if (path.includes("/collections/signatures/documents/") && !init?.method) {
+        return signatureExists
+          ? Response.json({ petition_id: "synthetic-petition", user_id: "synthetic-signer" })
+          : Response.json({}, { status: 404 });
+      }
+      if (path.endsWith("/databases/transactions") && init?.method === "POST") {
+        transactionsStarted += 1;
+        const transactionId = transactionsStarted;
+        if (transactionsStarted === 2) releaseTransactions?.();
+        await bothTransactionsStarted;
+        return Response.json({ $id: `synthetic-transaction-${transactionId}` }, { status: 201 });
+      }
+      if (path.includes("/databases/transactions/") && path.endsWith("/operations")) {
+        const operations = (JSON.parse(String(init?.body)) as { operations: Array<Record<string, unknown>> }).operations;
+        assert.deepEqual(operations.map((operation) => operation.action), ["create", "increment"]);
+        signatureIds.push(operations[0].documentId);
+        return Response.json({ operations: 2 }, { status: 201 });
+      }
+      if (path.includes("/databases/transactions/") && init?.method === "PATCH") {
+        const body = JSON.parse(String(init.body)) as { commit?: boolean };
+        if (!body.commit) return Response.json({ status: "rolled_back" });
+        if (signatureExists) return Response.json({ type: "duplicate" }, { status: 409 });
+        signatureExists = true;
+        count += 1;
+        return Response.json({ status: "committed" });
+      }
+      throw new Error(`Unexpected synthetic request: ${path}`);
+    };
+
+    const request = () => POST(new Request("https://example.test/api/petitions/synthetic/sign", { method: "POST" }), {
+      params: Promise.resolve({ slug: "synthetic" }),
+    });
+    const responses = await Promise.all([request(), request()]);
+    assert.deepEqual(responses.map((response) => response.status), [200, 200]);
+    const bodies = await Promise.all(responses.map((response) => response.json()));
+    assert.deepEqual(bodies.map((body) => body.countUpdated).sort(), [false, true]);
+    assert.equal(signatureIds.length, 2);
+    assert.equal(signatureIds[0], signatureIds[1]);
+    assert.equal(count, 1);
+    assert.equal(signatureExists, true);
+  } finally {
+    if (originalClerk) require.cache[clerkPath] = originalClerk;
+    else delete require.cache[clerkPath];
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.APPWRITE_API_KEY;
+    else process.env.APPWRITE_API_KEY = originalKey;
+  }
+});
