@@ -11,6 +11,36 @@ function getGuideBySlug(slug: string) {
   return siteGuides.find((g) => g.slug === slug);
 }
 
+// Keep related reading bounded. Labels describe the guide, not an official outcome.
+const nextGuides: Record<string, { label: string; slug: string }[]> = {
+  "local-service-complaint-guide": [
+    { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
+    { label: "Find an escalation route", slug: "civic-escalation-pathways-india" },
+  ],
+  "rti-guide": [
+    { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
+  ],
+  "fir-guide": [
+    { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
+  ],
+  "consumer-complaint-guide": [
+    { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
+    { label: "Find an escalation route", slug: "civic-escalation-pathways-india" },
+  ],
+  "cpgrams-guide": [
+    { label: "Start with a local service complaint", slug: "how-to-report-local-service-complaint-india" },
+    { label: "Find an escalation route", slug: "civic-escalation-pathways-india" },
+  ],
+  "evidence-collection-guide": [
+    { label: "Report a local service problem", slug: "how-to-report-local-service-complaint-india" },
+    { label: "Read the RTI guide", slug: "how-to-file-rti-application-india" },
+  ],
+  "escalation-guide": [
+    { label: "Start with a local service complaint", slug: "how-to-report-local-service-complaint-india" },
+    { label: "Read the CPGRAMS guide", slug: "how-to-lodge-grievance-cpgrams" },
+  ],
+};
+
 export async function generateStaticParams() {
   return siteGuides.map((guide) => ({ slug: guide.slug }));
 }
@@ -211,6 +241,18 @@ export default async function GuidePage({
               To document the problem on Kranti, <Link href="/issue/new" className="font-medium text-slate-900 underline underline-offset-4 dark:text-white">raise an issue</Link>. For a shared request, <Link href="/petition/new" className="font-medium text-slate-900 underline underline-offset-4 dark:text-white">start a petition</Link>. These actions ask you to sign in and return to the form.
             </p>
           )}
+          <nav aria-label="Related civic guides" className="border-t border-slate-900/10 pt-6 dark:border-white/10">
+            <p className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Read next</p>
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+              {nextGuides[guide.id]?.map((next) => (
+                <li key={next.slug}>
+                  <Link href={`/guides/${next.slug}`} className="text-slate-700 underline underline-offset-4 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950 dark:text-slate-300 dark:hover:text-white dark:focus-visible:outline-white">
+                    {next.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </article>
       </div>
     </>
