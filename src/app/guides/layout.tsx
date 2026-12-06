@@ -33,18 +33,17 @@ export default function GuidesLayout({ children }: { children: React.ReactNode }
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Citizen Guides — Kranti",
-    description: "Practical legal guides for Indian citizens on RTI, FIR, consumer rights, and civic escalation",
+    description: "Civic guides for Indian citizens on local services, RTI, FIR, consumer complaints, evidence, CPGRAMS, and escalation",
     url: `${SITE_URL}/guides`,
     numberOfItems: siteGuides.length,
     itemListElement: siteGuides.map((guide, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
       item: {
-        "@type": "HowTo",
-        name: guide.title,
+        "@type": "Article",
+        headline: guide.title,
         description: guide.summary,
         url: `${SITE_URL}/guides/${guide.slug}`,
-        ...(guide.schema?.totalTime && { totalTime: guide.schema.totalTime }),
       },
     })),
   };
