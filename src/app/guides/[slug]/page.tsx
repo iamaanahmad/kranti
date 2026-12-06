@@ -95,11 +95,10 @@ export default async function GuidePage({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: guide.title,
+    "@type": "Article",
+    headline: guide.title,
     description: guide.summary,
     url: `${SITE_URL}/guides/${guide.slug}`,
-    ...(guide.schema?.totalTime && { totalTime: guide.schema.totalTime }),
   };
 
   const breadcrumbLd = {
