@@ -337,7 +337,8 @@ export async function GET(request: Request) {
         creatorName: String(creator?.display_name ?? creator?.full_name ?? creator?.username ?? "Citizen Reporter"),
         creatorAvatar: String(creator?.avatar_url ?? creator?.imageUrl ?? ""),
         language: document.language ?? "en",
-        location: document.location ?? null,
+        // Exact coordinates are for the restricted review queue, not public cases.
+        location: reviewRequested ? document.location ?? null : null,
         createdAt: document.created_at ?? document.createdAt ?? document.$createdAt ?? new Date().toISOString(),
         evidence: issueEvidence.map((item) => ({
           fileId: String(item.$id ?? ""),
