@@ -22,7 +22,7 @@ Owner decisions (27 November 2026): pilot in **Madhubani**, category **rural roa
 | Location fuzzing for public pins | Not done. Production `issues` has no coordinates attribute; check where coordinates are stored first |
 | Original evidence private, public redacted copy only | Not done. The `evidence-files` bucket is disabled. See the design doc |
 | Right of reply, report-a-post, rate limits | Not done |
-| Incident report (Tier C) review queue | Not done. The form, create-page card and `POST /api/reports` are paused (flag `NEXT_PUBLIC_KRANTI_INCIDENT_REPORTS_ENABLED`, off by default) until a restricted review queue exists |
+| Incident report (Tier C) review queue | In the fork: creator-only report API, marked-moderator queue, and atomic restricted review. Intake remains paused. The current Appwrite report collection grants broad direct signed-in reads, so its access boundary and evidence storage need separate decisions before any release. |
 
 ## Pillar 2: legal alignment
 
