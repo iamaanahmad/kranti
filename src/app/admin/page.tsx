@@ -368,6 +368,9 @@ export default function AdminPage() {
             <Link href="/admin/petitions" className="inline-block text-sm font-semibold text-slate-800 underline underline-offset-4 dark:text-slate-200">
               Review petitions
             </Link>
+            <Link href="/admin/reports" className="ml-5 inline-block text-sm font-semibold text-slate-800 underline underline-offset-4 dark:text-slate-200">
+              Review incidents
+            </Link>
           </div>
         </div>
 
