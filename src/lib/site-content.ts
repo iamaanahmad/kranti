@@ -5,6 +5,31 @@
 
 export const siteGuides = [
   {
+    id: "madhubani-rural-roads-guide",
+    slug: "madhubani-rural-road-complaint-guide",
+    title: "How to Report a Rural Road Problem in Madhubani",
+    category: "Local services",
+    summary:
+      "Find a checked route for a rural road complaint in Madhubani, Bihar. Prepare a clear report, keep its reference number, and follow its status.",
+    timeToRead: "3 min read",
+    lastUpdated: "December 2026",
+    content: `### Identify the road and the problem
+
+Write down the village, block, nearby landmark, and the road's name if you know it. Describe the problem you can see: for example, a damaged surface, unfinished work, or a blocked section. Add the date you noticed it. A photo can help, but avoid showing other people's faces or private details. Do not guess which office owns the road.
+
+### Use a checked complaint route
+
+The National Rural Infrastructure Development Agency says its [Meri Sadak app](https://pmgsy.nic.in/sites/default/files/annual_report/Annual%20Report%202024-25English.pdf) accepts feedback about both PMGSY and non-PMGSY roads. It says a submitted complaint gets a feedback number for status checks. The agency says non-PMGSY complaints are forwarded to CPGRAMS. Check the road and complaint options shown in the app before you submit.
+
+Bihar's [public grievance portal](https://lokshikayat.bihar.gov.in/AboutUsEn.aspx) also accepts complaints online. Its official page lists district and sub-division receiving counters, a call centre, email, post, and a mobile app. Use the portal's current instructions to choose a route and check whether it covers your problem. Kranti has not verified a specific Madhubani road office, so this guide does not name one.
+
+### Keep a record and check the result
+
+State what happened, where it happened, and what action you are asking for. Keep the complaint or feedback number, submission date, and any reply. Use the same route to check status before filing the same report again. If the first route cannot handle the road, ask it which authority is responsible. Do not assume that a submitted complaint means a repair is approved or complete.
+
+Kranti can help document an issue, but a Kranti report does not file with an authority. The Madhubani pilot has no named local partner or weekly review owner yet. This guide is information, not an invitation to join that pilot.`,
+  },
+  {
     id: "local-service-complaint-guide",
     slug: "how-to-report-local-service-complaint-india",
     title: "How to Report a Street Light, Water or Pothole Complaint",

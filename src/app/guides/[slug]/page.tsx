@@ -14,6 +14,7 @@ function getGuideBySlug(slug: string) {
 // Keep related reading bounded. Labels describe the guide, not an official outcome.
 const nextGuides: Record<string, { label: string; slug: string }[]> = {
   "local-service-complaint-guide": [
+    { label: "Report a rural road problem in Madhubani", slug: "madhubani-rural-road-complaint-guide" },
     { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
     { label: "Find an escalation route", slug: "civic-escalation-pathways-india" },
   ],
@@ -36,8 +37,12 @@ const nextGuides: Record<string, { label: string; slug: string }[]> = {
     { label: "Read the RTI guide", slug: "how-to-file-rti-application-india" },
   ],
   "escalation-guide": [
+    { label: "Report a rural road problem in Madhubani", slug: "madhubani-rural-road-complaint-guide" },
     { label: "Start with a local service complaint", slug: "how-to-report-local-service-complaint-india" },
     { label: "Read the CPGRAMS guide", slug: "how-to-lodge-grievance-cpgrams" },
+  ],
+  "madhubani-rural-roads-guide": [
+    { label: "Keep useful evidence", slug: "how-to-collect-preserve-evidence-civic-issues" },
   ],
 };
 
@@ -220,12 +225,12 @@ export default async function GuidePage({
           {/* CTA */}
           <div className="mt-10 flex flex-wrap gap-3 border-t border-slate-900/10 pt-8 dark:border-white/10">
             <a
-              href={guide.id === "rti-guide" ? "https://rtionline.gov.in/" : guide.id === "local-service-complaint-guide" ? "https://mcdonline.nic.in/portal/feedback" : "https://pgportal.gov.in/"}
+              href={guide.id === "madhubani-rural-roads-guide" ? "https://lokshikayat.bihar.gov.in/AboutUsEn.aspx" : guide.id === "rti-guide" ? "https://rtionline.gov.in/" : guide.id === "local-service-complaint-guide" ? "https://mcdonline.nic.in/portal/feedback" : "https://pgportal.gov.in/"}
               target="_blank"
               rel="noreferrer"
             >
               <Button className="rounded-full gap-1.5 h-10 px-4 bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200">
-                {guide.id === "local-service-complaint-guide" ? "Delhi MCD complaints" : "Open Official Portal"}
+                {guide.id === "madhubani-rural-roads-guide" ? "Bihar grievance routes" : guide.id === "local-service-complaint-guide" ? "Delhi MCD complaints" : "Open Official Portal"}
                 <ExternalLink className="h-4 w-4" />
               </Button>
             </a>
