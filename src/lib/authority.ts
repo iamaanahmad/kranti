@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isEvidenceWebUrl } from "@/lib/evidence";
+import { indiaMidnightIso, isRealCalendarDate, todayInIndia } from "@/lib/india-date";
 
 /**
  * Authority directory entries (docs/CIVIC_ACTION_ENGINE_MIGRATION.md).
@@ -11,19 +12,6 @@ import { isEvidenceWebUrl } from "@/lib/evidence";
  */
 export const authorityChannels = ["online", "in_person", "post", "helpline"] as const;
 export type AuthorityChannel = (typeof authorityChannels)[number];
-
-const IST_OFFSET_MINUTES = 330;
-
-function todayInIndia(now: Date): string {
-  return new Date(now.getTime() + IST_OFFSET_MINUTES * 60 * 1000).toISOString().slice(0, 10);
-}
-
-/** Rejects impossible dates such as 2026-02-30, which JavaScript would otherwise roll into March. */
-function isRealCalendarDate(value: string): boolean {
-  const [year, month, day] = value.split("-").map(Number);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
-}
 
 const webUrl = z.string().trim().max(500).refine(isEvidenceWebUrl, "Use a web address that starts with http:// or https://");
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((value) => value || undefined);
@@ -65,7 +53,7 @@ export function authorityDocument(input: AuthorityInput, verifiedBy: string) {
     officer_title: input.officerTitle ?? null,
     grievance_contact: input.grievanceContact ?? null,
     source_url: input.sourceUrl,
-    verified_at: new Date(`${input.verifiedAt}T00:00:00+05:30`).toISOString(),
+    verified_at: indiaMidnightIso(input.verifiedAt),
     verified_by: verifiedBy,
     active: false,
   };
@@ -80,7 +68,25 @@ function text(value: unknown): string {
 }
 
 /** The only fields a citizen can see. The checker's identity stays private. */
-export function publicAuthority(document: Record<string, unknown>) {
+export interface AuthorityPublic {
+  id: string;
+  name: string;
+  state: string;
+  district: string;
+  categories: string[];
+  authorityType: string;
+  officeAddress: string;
+  portalUrl: string;
+  channels: AuthorityChannel[];
+  officerTitle: string;
+  grievanceContact: string;
+  sourceUrl: string;
+  verifiedAt: string;
+  email: string;
+  active: boolean;
+}
+
+export function publicAuthority(document: Record<string, unknown>): AuthorityPublic {
   return {
     id: text(document.$id),
     name: text(document.name),
@@ -90,11 +96,13 @@ export function publicAuthority(document: Record<string, unknown>) {
     authorityType: text(document.authority_type),
     officeAddress: text(document.office_address),
     portalUrl: text(document.portal_url),
-    channels: splitList(document.channels),
+    channels: splitList(document.channels) as AuthorityChannel[],
     officerTitle: text(document.officer_title),
     grievanceContact: text(document.grievance_contact),
     sourceUrl: text(document.source_url),
     verifiedAt: text(document.verified_at),
+    email: text(document.email),
+    active: document.active === true,
   };
 }
 

@@ -78,16 +78,19 @@ test("citizens see fixed public fields and never who checked the entry", () => {
   const stored = {
     $id: "synthetic-authority",
     ...authorityDocument(authorityInputSchema(now).parse(valid), "synthetic_admin"),
+    email: "test@example.com",
     active: true,
     private_note: "internal only",
     $permissions: [],
   };
   const publicView = publicAuthority(stored);
   assert.deepEqual(Object.keys(publicView).sort(), [
-    "authorityType", "categories", "channels", "district", "grievanceContact", "id", "name", "officeAddress",
+    "active", "authorityType", "categories", "channels", "district", "email", "grievanceContact", "id", "name", "officeAddress",
     "officerTitle", "portalUrl", "sourceUrl", "state", "verifiedAt",
   ]);
-  assert.doesNotMatch(JSON.stringify(publicView), /synthetic_admin|internal only|permissions|active/);
+  assert.doesNotMatch(JSON.stringify(publicView), /synthetic_admin|internal only|permissions/);
+  assert.equal(publicView.active, true);
+  assert.equal(publicView.email, "test@example.com");
   assert.deepEqual(publicView.categories, ["rural_roads", "infrastructure"]);
   assert.equal(staffAuthority(stored).verifiedBy, "synthetic_admin");
   assert.equal(staffAuthority(stored).active, true);

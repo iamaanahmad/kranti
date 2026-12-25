@@ -101,3 +101,17 @@ export function checkStageMove(from: CaseStage | null, to: CaseStage, actor: Sta
 export function readCaseStage(value: unknown): CaseStage | null {
   return isCaseStage(value) ? value : null;
 }
+
+/**
+ * Stage moves a moderator can make through the app today. Moving a case to "verified_resolved"
+ * is deliberately left out until a before-and-after evidence check exists.
+ */
+export const moderatorStageTargets = ["ready_to_file", "needs_info", "withdrawn_duplicate"] as const;
+export type ModeratorStageTarget = (typeof moderatorStageTargets)[number];
+
+/** A case can only be made ready to file once it has been approved and is public. */
+export function availableModeratorMoves(from: CaseStage | null, issueIsPublic: boolean): ModeratorStageTarget[] {
+  return moderatorStageTargets.filter(
+    (to) => checkStageMove(from, to, "moderator").ok && (to !== "ready_to_file" || issueIsPublic),
+  );
+}

@@ -38,6 +38,8 @@ import { JsonLd } from "@/components/json-ld";
 import { canonical, SITE_URL, buildBreadcrumbSchema } from "@/lib/seo";
 import { canReadUnpublishedIssue } from "@/lib/unpublished-issue-access";
 import { isPublicIssueStatus } from "@/lib/public-issue-status";
+import { CasePanel } from "@/components/case-panel";
+
 import { publicEvidenceWebUrl } from "@/lib/evidence";
 
 // This page can render a review-pending issue for its signed-in creator.
@@ -527,6 +529,9 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ sl
                 </div>
               </CardContent>
             </Card>
+
+            {/* Case Panel - Filing and Tracking */}
+            <CasePanel slug={slug} />
 
             {/* Comments Section */}
             <Card className="border-slate-900/10 bg-white/90 shadow-sm dark:border-white/10 dark:bg-slate-900/70">
